@@ -1,0 +1,59 @@
+
+[
+  {
+    "id": "muscle-balloon",
+    "name": "Muscle Balloon",
+    "description": "Luffy only. Inflates muscles with Haki to enter Gear 4 Boundman. Massive Attack.",
+    "effectType": "mega_stone",
+    "value": 0
+  },
+  {
+    "id": "snake-soul",
+    "name": "Snake Soul",
+    "description": "Luffy only. Focuses Haki into speed to enter Gear 4 Snakeman. Massive Speed/Mixed.",
+    "effectType": "mega_stone",
+    "value": 0
+  },
+  {
+    "id": "enma",
+    "name": "Enma",
+    "description": "Zoro only. Draws out Haki to enter 'King of Hell' mode. Beware the life drain.",
+    "effectType": "mega_stone",
+    "value": 0
+  },
+  {
+    "id": "raid-canister",
+    "name": "Raid Canister",
+    "description": "Sanji only. Activates the Germa 66 Exoskeleton and Ifrit Jambe.",
+    "effectType": "mega_stone",
+    "value": 0
+  },
+  {
+    "id": "rumble-ball",
+    "name": "Rumble Ball",
+    "description": "Chopper only. Triggers Monster Point transformation.",
+    "effectType": "mega_stone",
+    "value": 0
+  },
+  {
+    "id": "azure-scale",
+    "name": "Azure Scale",
+    "description": "Kaido only. Unleashes the full Dragon form.",
+    "effectType": "mega_stone",
+    "value": 0
+  },
+  {
+    "id": "soul-gem",
+    "name": "Soul Gem",
+    "description": "Big Mom only. Consumes lifespan to enter 'Misery' mode.",
+    "effectType": "mega_stone",
+    "value": 0
+  },
+  {
+    "id": "general-docking",
+    "name": "General Docking",
+    "description": "Franky only. Combines the Black Rhino and Brachio Tank to form General Franky.",
+    "effectType": "mega_stone",
+    "value": 0
+  }
+]

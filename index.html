@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#020617">
+    <title>Grand Line Showdown</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+      /* --- GLOBAL FX --- */
+      .fx-container { pointer-events: none; position: fixed; inset: 0; z-index: 100; overflow: hidden; }
+      
+      /* --- SCREEN SHAKE --- */
+      @keyframes shake-light {
+        0% { transform: translate(0, 0); }
+        25% { transform: translate(-3px, 2px); }
+        50% { transform: translate(2px, -3px); }
+        75% { transform: translate(-1px, 1px); }
+        100% { transform: translate(0, 0); }
+      }
+      @keyframes shake-heavy {
+        0% { transform: translate(0, 0) scale(1); }
+        10% { transform: translate(-8px, -6px) rotate(-1deg) scale(1.02); }
+        20% { transform: translate(6px, 8px) rotate(1deg) scale(1.02); }
+        30% { transform: translate(-6px, 4px) rotate(0deg) scale(1.02); }
+        40% { transform: translate(4px, -6px) rotate(1deg) scale(1.02); }
+        50% { transform: translate(-2px, 2px) rotate(-1deg) scale(1); }
+        60% { transform: translate(2px, -1px) rotate(0deg) scale(1); }
+        100% { transform: translate(0, 0) scale(1); }
+      }
+      .animate-shake-light { animation: shake-light 0.2s cubic-bezier(.36,.07,.19,.97) both; }
+      .animate-shake-heavy { animation: shake-heavy 0.35s cubic-bezier(.36,.07,.19,.97) both; }
+
+      /* --- DAMAGE FLICKER --- */
+      @keyframes flicker {
+        0% { opacity: 1; filter: brightness(1) sepia(0) hue-rotate(0deg); }
+        20% { opacity: 0.5; filter: brightness(2) sepia(1) hue-rotate(-50deg); } /* Flash Red/Bright */
+        40% { opacity: 1; filter: brightness(1) sepia(0) hue-rotate(0deg); }
+        60% { opacity: 0.5; filter: brightness(2) sepia(1) hue-rotate(-50deg); }
+        80% { opacity: 1; filter: brightness(1) sepia(0) hue-rotate(0deg); }
+        100% { opacity: 1; filter: brightness(1) sepia(0) hue-rotate(0deg); }
+      }
+      .animate-flicker { animation: flicker 0.5s linear; }
+
+      /* --- PHYSICAL IMPACTS --- */
+      
+      /* Punch/Smash Impact */
+      @keyframes impactPop {
+        0% { transform: scale(0); opacity: 1; }
+        40% { transform: scale(1.5); opacity: 1; }
+        100% { transform: scale(2); opacity: 0; }
+      }
+      .fx-impact-pop {
+        position: absolute;
+        width: 100px; height: 100px;
+        background: radial-gradient(circle, #fff 20%, transparent 70%);
+        border-radius: 50%;
+        mix-blend-mode: screen;
+        animation: impactPop 0.3s ease-out forwards;
+      }
+
+      /* Claw/Scratch */
+      @keyframes scratchSwipe {
+        0% { stroke-dashoffset: 100; opacity: 0; }
+        10% { opacity: 1; }
+        100% { stroke-dashoffset: 0; opacity: 0; }
+      }
+      .fx-scratch-path {
+        stroke-dasharray: 100;
+        animation: scratchSwipe 0.3s ease-out forwards;
+      }
+
+      /* Bite */
+      @keyframes biteSnap {
+        0% { transform: scale(1.5) rotate(0deg); opacity: 0; }
+        20% { opacity: 1; }
+        50% { transform: scale(1) rotate(0deg); }
+        100% { transform: scale(1) rotate(0deg); opacity: 0; }
+      }
+      .fx-bite-mark {
+        animation: biteSnap 0.3s ease-out forwards;
+      }
+
+      /* --- ELEMENTAL FX --- */
+
+      /* Lightning (Thick) */
+      @keyframes lightningFlash {
+        0% { opacity: 0; stroke-dashoffset: 1000; stroke-width: 2px; }
+        10% { opacity: 1; stroke-dashoffset: 0; stroke-width: 12px; filter: brightness(3) drop-shadow(0 0 10px currentColor); }
+        30% { stroke-width: 8px; opacity: 1; }
+        60% { opacity: 0; stroke-width: 2px; }
+        100% { opacity: 0; }
+      }
+      .fx-lightning-thick {
+        stroke-dasharray: 1000;
+        animation: lightningFlash 0.35s ease-out forwards;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* Fire Stream */
+      @keyframes fireStream {
+        0% { width: 0; opacity: 0.5; filter: blur(2px); }
+        30% { width: 100%; opacity: 1; filter: blur(0px) brightness(1.5); }
+        80% { width: 100%; opacity: 1; }
+        100% { width: 100%; opacity: 0; filter: blur(10px); }
+      }
+      .fx-fire-stream {
+        transform-origin: left center;
+        animation: fireStream 0.6s ease-out forwards;
+        background: linear-gradient(90deg, #fbbf24, #ef4444, #7f1d1d, transparent);
+        height: 60px; top: -30px; position: absolute;
+        mask-image: linear-gradient(to right, black 80%, transparent 100%);
+      }
+
+      /* Fireball/Explosion */
+      @keyframes fireBloom {
+        0% { transform: scale(0.1); opacity: 1; filter: brightness(3); }
+        40% { transform: scale(1.5); opacity: 1; filter: brightness(1.5); }
+        100% { transform: scale(2.0); opacity: 0; filter: brightness(1); }
+      }
+      .fx-fire-core {
+        animation: fireBloom 0.5s ease-out forwards;
+        background: radial-gradient(circle, #fff 10%, #fbbf24 40%, #ef4444 80%, transparent 100%);
+        mix-blend-mode: screen;
+      }
+
+      /* Beam */
+      @keyframes beamExpand {
+        0% { transform: scaleX(0) scaleY(0.2); opacity: 0.8; }
+        20% { transform: scaleX(1) scaleY(1); opacity: 1; }
+        50% { transform: scaleX(1) scaleY(1.5); opacity: 1; filter: brightness(1.5); }
+        100% { transform: scaleX(1) scaleY(0); opacity: 0; }
+      }
+      .fx-beam {
+        transform-origin: left center;
+        animation: beamExpand 0.5s ease-out forwards;
+        background: linear-gradient(90deg, rgba(255,255,255,0.9) 0%, currentColor 20%, currentColor 80%, transparent 100%);
+        box-shadow: 0 0 30px currentColor;
+        position: absolute; left: 0; top: -20px; height: 40px; width: 100%;
+      }
+      .fx-beam-core {
+        position: absolute; inset: 10% 0; background: white; filter: blur(4px); opacity: 0.8;
+      }
+
+      /* Rubber Stretch */
+      @keyframes rubberStrike {
+        0% { transform: scaleX(0); opacity: 0; width: 0; }
+        20% { opacity: 1; width: 20%; transform: scaleX(0.2); } 
+        50% { width: 120%; transform: scaleX(1.2); } /* Overshoot */
+        100% { width: 100%; transform: scaleX(1); opacity: 0; }
+      }
+      .fx-rubber-arm {
+        transform-origin: left center;
+        animation: rubberStrike 0.25s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+        background: linear-gradient(90deg, #fca5a5, #f87171);
+        border-top: 2px solid rgba(0,0,0,0.1);
+        border-bottom: 2px solid rgba(0,0,0,0.1);
+      }
+
+      /* Slash */
+      @keyframes slashCross {
+        0% { transform: scale(0) rotate(var(--rot)); opacity: 0; filter: brightness(2); }
+        30% { opacity: 1; transform: scale(1.2) rotate(var(--rot)); filter: brightness(1.5); }
+        100% { opacity: 0; transform: scale(1.5) rotate(var(--rot)); filter: brightness(1); }
+      }
+      .fx-slash-line {
+        position: absolute;
+        top: 50%; left: 50%;
+        width: 120%; height: 6px;
+        background: white;
+        box-shadow: 0 0 15px currentColor;
+        animation: slashCross 0.3s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+      }
+
+      /* Status Spiral */
+      @keyframes statusSpiral {
+        0% { transform: rotate(0deg) scale(0); opacity: 0; }
+        20% { opacity: 1; }
+        100% { transform: rotate(360deg) scale(1.5); opacity: 0; }
+      }
+      .fx-status-spiral {
+        position: absolute;
+        width: 100px; height: 100px;
+        border: 4px dashed currentColor;
+        border-radius: 50%;
+        animation: statusSpiral 1s ease-out forwards;
+      }
+
+      /* Dark Wave */
+      @keyframes darkWave {
+        0% { transform: translateX(-50px) scaleX(0.1) scaleY(0.5); opacity: 0; }
+        20% { opacity: 1; transform: translateX(0) scaleX(1) scaleY(1); filter: brightness(2); }
+        100% { opacity: 0; transform: translateX(50px) scaleX(1.5) scaleY(1.5); }
+      }
+      .fx-dark-wave {
+        animation: darkWave 0.5s cubic-bezier(0.1, 0.8, 0.2, 1) forwards;
+        background: linear-gradient(90deg, transparent, #000, #b91c1c, #000, transparent);
+        mix-blend-mode: normal;
+        box-shadow: 0 0 20px #b91c1c;
+      }
+
+      /* Room */
+      @keyframes roomOpen {
+        0% { transform: scale(0); opacity: 0.8; border-width: 20px; }
+        100% { transform: scale(1); opacity: 0.2; border-width: 2px; }
+      }
+      .fx-room-dome {
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(100, 200, 255, 0.1), rgba(0, 150, 255, 0.2));
+        border: 2px solid #60a5fa;
+        box-shadow: 0 0 30px #60a5fa, inset 0 0 30px #60a5fa;
+        animation: roomOpen 0.6s cubic-bezier(0.1, 0.9, 0.2, 1) forwards;
+      }
+
+      /* Gatling Puff */
+      @keyframes gatlingHit {
+        0% { transform: scale(0.5); opacity: 0; }
+        20% { opacity: 1; transform: scale(1.2); }
+        100% { opacity: 0; transform: scale(1); }
+      }
+      .fx-gatling-puff {
+        animation: gatlingHit 0.2s ease-out forwards;
+      }
+
+      .fx-impact-flash {
+        position: fixed; inset: 0; background: white; z-index: 200; pointer-events: none;
+        animation: impactFlash 0.15s linear forwards;
+        mix-blend-mode: overlay;
+      }
+      @keyframes impactFlash { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+    </style>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Rajdhani', 'sans-serif'],
+              mono: ['Roboto Mono', 'monospace'],
+            },
+            colors: {
+              type: {
+                normal: '#A8A77A', fire: '#EE8130', water: '#6390F0', electric: '#F7D02C', grass: '#7AC74C', ice: '#96D9D6', fighting: '#C22E28', poison: '#A33EA1', ground: '#E2BF65', flying: '#A98FF3', psychic: '#F95587', bug: '#A6B91A', rock: '#B6A136', ghost: '#735797', dragon: '#6F35FC', dark: '#705746', steel: '#B7B7CE', fairy: '#D685AD', weather: '#6890F0',
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <script type="importmap">
+{
+  "imports": {
+    "react": "https://aistudiocdn.com/react@^19.2.0",
+    "react-dom/": "https://aistudiocdn.com/react-dom@^19.2.0/",
+    "react/": "https://aistudiocdn.com/react@^19.2.0/",
+    "@google/genai": "https://aistudiocdn.com/@google/genai@^1.30.0",
+    "vite": "https://aistudiocdn.com/vite@^7.2.4",
+    "@vitejs/plugin-react": "https://aistudiocdn.com/@vitejs/plugin-react@^5.1.1",
+    "howler": "https://esm.sh/howler@2.2.4"
+  }
+}
+</script>
+</head>
+  <body class="bg-slate-950 text-white h-full selection:bg-indigo-500 selection:text-white overflow-hidden">
+    <div id="root" class="h-full"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
